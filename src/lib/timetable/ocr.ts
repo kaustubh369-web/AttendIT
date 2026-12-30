@@ -48,10 +48,19 @@ export async function prepare(file: Blob): Promise<HTMLCanvasElement> {
 /** Reads the picture on the student's own device. Good with clean screenshots, weaker with photos. */
 export async function readOnDevice(file: Blob, onProgress: (fraction: number) => void) {
   const { createWorker, PSM } = await import('tesseract.js')
-  const worker = await createWorker('eng', 1, {
-    workerPath: asset('worker.min.js'), corePath: asset('').replace(/\/$/, ''), langPath: asset('').replace(/\/$/, ''),
+  // Fetched here rather than by the worker, whose own download failures never reach us.
+  const res = await fetch(asset('eng.traineddata.gz'))
+  if (!res.ok) throw new Error(`Reading data: ${res.status}`)
+  const dataUrl = URL.createObjectURL(await res.blob())
+  let fail: (e: unknown) => void = () => {}
+  const failed = new Promise<never>((_, reject) => { fail = reject })
+  const starting = createWorker('eng', 1, {
+    workerPath: asset('worker.min.js'), corePath: asset('').replace(/\/$/, ''), errorHandler: fail,
+    // The worker adds a file name to this; after a # it is ignored.
+    langPath: `${dataUrl}#`,
     logger: (m) => { if (m.status === 'recognizing text') onProgress(m.progress) },
   })
+  const worker = await Promise.race([starting, failed])
   try {
     await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT })
     const { data } = await worker.recognize(await prepare(file), {}, { blocks: true, text: false })
@@ -59,5 +68,5 @@ export async function readOnDevice(file: Blob, onProgress: (fraction: number) =>
       .filter((w) => w.confidence > 25)
       .map((w) => ({ text: w.text, ...w.bbox }))
     return parseTimetable(words)
-  } finally { await worker.terminate() }
+  } finally { URL.revokeObjectURL(dataUrl); await worker.terminate() }
 }

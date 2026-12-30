@@ -10,6 +10,8 @@ permissions:
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   deploy:
+    # Skipped until Pages is switched on in the repository settings.
+    if: github.event.repository.has_pages
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: '${{ steps.deployment.outputs.page_url }}' }
     steps:
