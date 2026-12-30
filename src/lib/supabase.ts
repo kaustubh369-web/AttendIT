@@ -1,11 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
-import { supabaseConfig } from '../supabaseConfig'
+import { googleClientId, supabaseConfig } from '../supabaseConfig'
+import { openGoogle, takeAnswer } from './google'
 import type { Mark, UserData } from '../types'
 import type { Store } from './store'
 
 const { url, key } = supabaseConfig!
 const SESSION = 'attendit:session'
-export const supabase = createClient(url, key, { auth: { flowType: 'pkce', storageKey: SESSION } })
+export const supabase = createClient(url, key, { auth: { detectSessionInUrl: false, storageKey: SESSION } })
 
 export interface Person { id: string; email: string }
 const toPerson = (u?: { id: string; email?: string } | null): Person | null => (u ? { id: u.id, email: u.email ?? '' } : null)
@@ -15,12 +16,23 @@ function savedPerson() {
   try { return toPerson(JSON.parse(localStorage.getItem(SESSION) ?? 'null')?.user) } catch { return null }
 }
 
-export function watchPerson(cb: (p: Person | null) => void) {
+// Back from Google: swap its answer for a session. Read once, because it is taken out of the address.
+const answer = takeAnswer()
+let finishing = answer !== null && 'token' in answer
+const finished: Promise<boolean> = answer && 'token' in answer
+  ? supabase.auth.signInWithIdToken({ provider: 'google', ...answer }).then(({ error }) => !error, () => false)
+  : Promise.resolve(!answer || !('failed' in answer && answer.failed))
+void finished.then(() => { finishing = false })
+
+export function watchPerson(cb: (p: Person | null) => void, onSignInFailed: () => void) {
+  void finished.then((ok) => { if (!ok) { cb(savedPerson()); onSignInFailed() } })
   // Renewing an old session can take half a minute to give up without a connection. Don't wait for it.
   const saved = savedPerson()
   if (saved) cb(saved)
-  const { data } = supabase.auth.onAuthStateChange((event, session) =>
-    cb(event === 'SIGNED_OUT' ? null : toPerson(session?.user) ?? savedPerson()))
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    const person = event === 'SIGNED_OUT' ? null : toPerson(session?.user) ?? savedPerson()
+    if (person || !finishing) cb(person)
+  })
   return () => data.subscription.unsubscribe()
 }
 
@@ -33,13 +45,7 @@ export async function googleReady(): Promise<boolean> {
 }
 
 /** Leaves the page for Google, which sends the student back here signed in. */
-export async function signIn() {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } },
-  })
-  if (error) throw error
-}
+export const signIn = () => openGoogle(googleClientId)
 
 export const signOut = async () => { await supabase.auth.signOut({ scope: 'local' }) }
 

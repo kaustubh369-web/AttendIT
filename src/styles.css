@@ -39,7 +39,7 @@ button:disabled { cursor: not-allowed; }
 .icon-btn:hover:not(:disabled) { background: var(--raised); color: var(--ink); }
 .icon-btn:disabled { opacity: .3; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; }
-.note { color: var(--soft); font-size: 15px; }
+.note { color: var(--soft); font-size: 15px; } .note a { color: var(--link); }
 .error { color: var(--absent-ink); font-weight: 600; }
 .ok { color: var(--present-ink); font-weight: 600; }
 .lead { max-width: 60ch; margin-bottom: 20px; font-size: 17px; }

@@ -25,7 +25,10 @@ Accounts and attendance live in Supabase. The database is already set up from `s
 
 1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), create a project if you have none, fill in the
    app name and email it asks for, then create an OAuth client of type **Web application** with:
-   - Authorized redirect URI: `https://uauhbqlgtpagusupduoc.supabase.co/auth/v1/callback`
+   - Authorized redirect URI: the site's exact address with the slash at the end, `https://attendit.pages.dev/`
+
+   For a different client, change `googleClientId` in `src/supabaseConfig.ts`. Under **Branding**, the home page is the site's address
+   and the privacy policy is `https://attendit.pages.dev/privacy.html`.
 2. Under **Audience**, publish the Google app. While it is in testing, only the test users you list can sign in.
 3. In Supabase, open [Sign In / Providers](https://supabase.com/dashboard/project/uauhbqlgtpagusupduoc/auth/providers), turn on **Google**
    and paste the client ID and secret. The secret goes only there, never in this repository. Turn off **Email**, which the app does not use.
@@ -45,9 +48,14 @@ VITE_SUPABASE_KEY=<that key> npm run test:db
 
 ## Put it online
 
-The site is static, so any static host works. It is set up for [Cloudflare Pages](https://pages.cloudflare.com):
+Some networks do not resolve `supabase.co`, so the live site never sends a browser there. Google returns the student straight to
+the site, and everything else goes through the site's own `/api`, which `functions/api` passes on to Supabase. The host therefore has to
+run that function. It is set up for [Cloudflare Pages](https://pages.cloudflare.com):
 import this repository with production branch `main`, build command `npm run build` and output directory `dist`.
 Every merge to `main` then updates the site. After the first deployment, put its address in Supabase (step 4 above).
+
+Cloudflare's free plan runs the function 100,000 times a day. Supabase limits sign-ins and session renewals per address, and all students
+now share one, so raise the token refresh limit under **Authentication > Rate Limits** if many students get "Try again in a minute".
 
 ## How the numbers work
 

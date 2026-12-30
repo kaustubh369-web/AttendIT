@@ -19,13 +19,14 @@ export function App() {
   const [data, setData] = useState<UserData | null | undefined>()
   const [error, setError] = useState('')
   const [api, setApi] = useState<typeof import('./lib/supabase')>()
+  const [signInFailed, setSignInFailed] = useState(false)
   const [google, setGoogle] = useState<boolean>()
 
   useEffect(() => {
     if (!cloud) return
     let stop = () => {}
     let gone = false
-    import('./lib/supabase').then((m) => { if (!gone) { setApi(m); stop = m.watchPerson(setUser) } })
+    import('./lib/supabase').then((m) => { if (!gone) { setApi(m); stop = m.watchPerson(setUser, () => setSignInFailed(true)) } })
       .catch(() => setError('AttendIT could not load. Check your connection and reload.'))
     return () => { gone = true; stop() }
   }, [])
@@ -47,7 +48,7 @@ export function App() {
 
   if (error) return <Splash text={error} />
   if (user === undefined) return <Splash text="Opening your register" />
-  if (!store) return <SignIn onSignIn={api && google ? api.signIn : null} onGuest={!cloud || google === false ? enterGuest : null} />
+  if (!store) return <SignIn failed={signInFailed} onSignIn={api && google ? api.signIn : null} onGuest={!cloud || google === false ? enterGuest : null} />
   if (data === undefined) return <Splash text="Opening your register" />
 
   const account: Account = user && api
