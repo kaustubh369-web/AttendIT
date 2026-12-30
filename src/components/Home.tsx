@@ -36,6 +36,8 @@ export function Home({ data, store, account }: { data: UserData; store: Store; a
   const [tab, setTab] = useState<Tab>(readTab)
   const today = useToday()
   const [error, setError] = useState('')
+  const [waiting, setWaiting] = useState(false)
+  useEffect(() => store.onWaiting?.(setWaiting), [store])
   useEffect(() => {
     const on = () => { setTab(readTab()); scrollTo(0, 0) }
     addEventListener('hashchange', on)
@@ -70,9 +72,10 @@ export function Home({ data, store, account }: { data: UserData; store: Store; a
             <p className="overall"><strong>{pctText(f.pct)}</strong> overall</p>
           </header>
         )}
+        {waiting && <p className="note waiting" role="status">Your latest stamps are safe on this device. They will be sent as soon as AttendIT can be reached.</p>}
         {error && <p className="error toast" role="alert">{error}</p>}
         {tab === 'today' && <Today data={data} all={all} today={today} onMarks={(m) => guard(store.setMarks(m))} />}
-        {tab === 'timetable' && <Week data={data} today={today} onSave={(slots) => store.update({ slots })} />}
+        {tab === 'timetable' && <Week data={data} today={today} onEdit={() => void store.refresh?.()} onSave={(slots) => store.update({ slots })} />}
         {tab === 'stats' && <Stats data={data} all={all} today={today} />}
         {tab === 'preferences' && <Settings data={data} store={store} account={account} />}
       </main>

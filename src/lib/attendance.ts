@@ -6,17 +6,19 @@ export interface Occurrence { date: string; slot: Slot; key: string; mark?: Mark
 export const markKey = (date: string, slotId: string) => `${date.replaceAll('-', '')}_${slotId}`
 const markDate = (key: string) => `${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}`
 
-const activeOn = (s: Slot, date: string) =>
-  s.day === weekday(date) && (!s.from || date >= s.from) && (!s.until || date <= s.until)
+const activeOn = (s: Slot, date: string) => (!s.from || date >= s.from) && (!s.until || date <= s.until)
 
 /** Every class between two dates (inclusive), clipped to the semester, in time order. */
 export function occurrences(data: UserData, from = data.semester.start, to = data.semester.end): Occurrence[] {
   const start = from > data.semester.start ? from : data.semester.start
   const end = to < data.semester.end ? to : data.semester.end
   const slots = [...data.slots].sort((a, b) => a.start - b.start)
+  // By weekday once, not per class: this runs on every tap, for a whole semester, on slow phones too.
+  const byDay = Array.from({ length: 7 }, (_, day) => slots.filter((s) => s.day === day))
   const out: Occurrence[] = []
-  for (let date = start; date <= end; date = addDays(date, 1))
-    for (const slot of slots)
+  let day = start <= end ? weekday(start) : 0
+  for (let date = start; date <= end; date = addDays(date, 1), day = (day + 1) % 7)
+    for (const slot of byDay[day])
       if (activeOn(slot, date)) {
         const key = markKey(date, slot.id)
         out.push({ date, slot, key, mark: data.marks[key] })

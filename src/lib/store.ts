@@ -8,6 +8,10 @@ export interface Store {
   /** undefined clears a mark. */
   setMarks(marks: Record<string, Mark | undefined>): Promise<void>
   clear(): Promise<void>
+  /** Fetches changes made on another device, before something is edited as a whole. */
+  refresh?(): Promise<void>
+  /** Tells whether stamps are waiting on this device because the server could not be reached. */
+  onWaiting?(cb: (waiting: boolean) => void): () => void
   /** Called before signing out. */
   leave?(): Promise<void>
 }

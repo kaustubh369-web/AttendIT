@@ -6,7 +6,7 @@
   "scripts": {
     "ocr:assets": "node scripts/copy-ocr-assets.mjs",
     "dev": "npm run ocr:assets && vite",
-    "build": "npm run ocr:assets && tsc --noEmit && vite build",
+    "build": "npm run ocr:assets && tsc --noEmit && npm test && vite build",
     "preview": "vite preview",
     "test": "vitest run src",
     "test:db": "vitest run supabase"

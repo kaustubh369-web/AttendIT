@@ -7,7 +7,7 @@ import { Upload } from './Setup'
 
 const HOUR = 64
 
-export function Week({ data, today, onSave }: { data: UserData; today: string; onSave: (s: Slot[]) => Promise<void> }) {
+export function Week({ data, today, onEdit, onSave }: { data: UserData; today: string; onEdit: () => void; onSave: (s: Slot[]) => Promise<void> }) {
   const [draft, setDraft] = useState<DraftSlot[]>()
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
@@ -43,7 +43,7 @@ export function Week({ data, today, onSave }: { data: UserData; today: string; o
 
   return (
     <section className="page">
-      <div className="page-head"><h1>Timetable</h1><button className="btn small" onClick={() => setDraft(slots.map((s) => ({ ...s })))}>Edit timetable</button></div>
+      <div className="page-head"><h1>Timetable</h1><button className="btn small" onClick={() => { onEdit(); setDraft(slots.map((s) => ({ ...s }))) }}>Edit timetable</button></div>
       <div className="grid-scroll" ref={scroller} tabIndex={0} role="region" aria-label="Weekly timetable, Monday to Saturday, 24 hours">
         <div className="grid" style={{ height: HOUR * 24 + 40 }}>
           <div className="grid-days"><span />{DAYS.map((d, i) => <span key={d} className={weekday(today) === i ? 'now' : ''}>{d}</span>)}</div>
