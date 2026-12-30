@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export default defineConfig({
+  // Relative URLs, so the same build works on GitHub Pages (/attendit/) and on a custom domain.
+  base: './',
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icon.svg'],
+      manifest: {
+        name: 'AttendIT',
+        short_name: 'AttendIT',
+        description: 'Track college attendance class by class and know how many you can miss.',
+        theme_color: '#3a2ba8',
+        background_color: '#3a2ba8',
+        display: 'standalone',
+        start_url: './',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: { globIgnores: ['ocr/**'], globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,wav,ogg,m4a}'] },
+    }),
+  ],
+})

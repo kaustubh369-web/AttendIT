@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-preview
+public/ocr
+.env*
+!.env.example
+*.log
+.firebase
