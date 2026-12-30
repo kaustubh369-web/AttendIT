@@ -56,11 +56,11 @@ export function Settings({ data, store, account }: { data: UserData; store: Stor
       <label className="check"><input type="checkbox" checked={!muted} onChange={(e) => { mute(!e.target.checked); setMuted(!e.target.checked) }} />Play a sound with each stamp</label>
       <div className="btns"><button className="btn small plain" onClick={() => play('P', true)}>Hear present</button><button className="btn small plain" onClick={() => play('A', true)}>Hear absent</button><button className="btn small plain" onClick={() => play('S', true)}>Hear suspended</button></div>
 
-      <h2>{account.user ? `Signed in as ${account.user.email}` : 'Trying it out on this device'}</h2>
+      <h2>{account.email !== undefined ? `Signed in as ${account.email}` : 'Trying it out on this device'}</h2>
       <div className="btns">
-        <button className="btn small plain" onClick={account.signOut}>{account.user ? 'Sign out' : 'Leave try-out'}</button>
+        <button className="btn small plain" onClick={account.signOut}>{account.email !== undefined ? 'Sign out' : 'Leave try-out'}</button>
         <button className="btn small plain" onClick={() => setAsk('semester')}>Start a new semester</button>
-        <button className="btn small danger" onClick={() => setAsk('account')}>Delete my {account.user ? 'account and data' : 'data'}</button>
+        <button className="btn small danger" onClick={() => setAsk('account')}>Delete my {account.email !== undefined ? 'account and data' : 'data'}</button>
       </div>
       {ask && (
         <div className="confirm" role="alertdialog" aria-label="Please confirm">

@@ -8,6 +8,8 @@ export interface Store {
   /** undefined clears a mark. */
   setMarks(marks: Record<string, Mark | undefined>): Promise<void>
   clear(): Promise<void>
+  /** Called before signing out. */
+  leave?(): Promise<void>
 }
 
 const KEY = 'attendit:data'

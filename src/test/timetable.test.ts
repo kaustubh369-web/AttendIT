@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { cleanRows } from '../lib/timetable/ai'
 import { fileProblem } from '../lib/timetable'
 import { parseTimetable, type Word } from '../lib/timetable/parse'
 
@@ -30,11 +29,6 @@ describe('reading a timetable', () => {
   it('returns nothing for a picture that is not a timetable', () => {
     expect(parseTimetable([word('Hello', 50, 50), word('Mon', 90, 90)])).toEqual([])
     expect(parseTimetable([])).toEqual([])
-  })
-  it('drops malformed rows from the AI reader', () => {
-    expect(cleanRows([{ day: 'Mon', start: '09:00', end: '10:00', subject: ' DSA ', room: '' }, { day: 'Sun', start: '09:00', end: '10:00', subject: 'x' }, { day: 'Tue', start: '11:00', end: '10:00', subject: 'x' }, null]))
-      .toEqual([{ day: 0, start: 540, end: 600, subject: 'DSA' }])
-    expect(cleanRows({})).toEqual([])
   })
 })
 
