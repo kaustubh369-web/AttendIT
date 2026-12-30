@@ -192,5 +192,5 @@ table { width: 100%; border-collapse: collapse; background: var(--surface); font
   .card { grid-template-columns: 86px minmax(0, 1fr); padding: 14px; gap: 4px 12px; } .card > .ink { font-size: 15px; top: auto; bottom: 122px; right: 10px; }
   .grid-scroll { height: calc(100dvh - 220px); } .week-pick { width: 100%; justify-content: space-between; } .filters label { flex: 1 0 100%; }
 }
-@media (max-width: 380px) { .credit.big { padding-inline: 11px; font-size: 14px; gap: 8px; } .credit.big img { height: 24px; } .credit.big svg { width: 19px; height: 19px; margin: 0; } }
+@media (max-width: 380px), (min-width: 761px) and (max-width: 960px) { .credit.big { padding-inline: 11px; font-size: 14px; gap: 8px; } .credit.big img { height: 24px; } .credit.big svg { width: 19px; height: 19px; margin: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
