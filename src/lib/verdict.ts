@@ -17,6 +17,7 @@ export function verdict(f: Forecast, r: Rules): string {
     case 'debarred': return `Even attending everything left gives ${pctText(f.best)}, which is under the ${r.debar}% debar limit. Talk to your department now.`
     case 'danger': return `You are under the ${r.debar}% debar limit right now. ${debarLine}`
     case 'lost': return `${r.target}% is out of reach, so the ${marksText(r)} are gone. ${debarLine}`
+    case 'behind': return `You’re under ${r.target}% right now. Attend at least ${f.mustAttend} of the ${classes(f.unmarked)} left to get your ${marksText(r)}.`
     default:
       if (f.mustAttend === 0) return `The ${marksText(r)} are already yours, even if you miss the rest.`
       return f.canMiss === 0

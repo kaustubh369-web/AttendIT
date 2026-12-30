@@ -50,19 +50,25 @@ export async function deleteAccount(user: User) {
   await deleteUser(user)
 }
 
+/**
+ * Without a connection Firestore keeps the change and shows it at once, but its promise waits
+ * for the server. Stop waiting after a moment; a refusal still comes back well before that.
+ */
+const queued = (write: Promise<void>) => Promise.race([write, new Promise<void>((done) => setTimeout(done, 2500))])
+
 export const cloudStore = (uid: string): Store => ({
   subscribe: (cb, onError) => onSnapshot(userDoc(uid), (s) => {
     // An empty answer from the cache only means "not downloaded yet".
     if (!s.exists() && s.metadata.fromCache) return
     cb(s.exists() ? (s.data() as UserData) : null)
   }, onError),
-  save: (data) => setDoc(userDoc(uid), data),
-  update: (patch) => updateDoc(userDoc(uid), patch),
+  save: (data) => queued(setDoc(userDoc(uid), data)),
+  update: (patch) => queued(updateDoc(userDoc(uid), patch)),
   setMarks: (marks) => {
     const args = Object.entries(marks).flatMap(([k, v]) => [new FieldPath('marks', k), v ?? deleteField()])
     const [first, value, ...rest] = args
     return updateDoc(userDoc(uid), first as FieldPath, value, ...rest)
   },
-  clear: () => deleteDoc(userDoc(uid)),
+  clear: () => queued(deleteDoc(userDoc(uid))),
 })
 

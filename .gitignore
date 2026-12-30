@@ -6,3 +6,4 @@ public/ocr
 !.env.example
 *.log
 .firebase
+*-debug.log

@@ -5,7 +5,7 @@ import { DAYS, fmtTime, weekday } from '../lib/time'
 import { TimetableEditor } from './TimetableEditor'
 import { Upload } from './Setup'
 
-const HOUR = 56
+const HOUR = 64
 
 export function Week({ data, today, onSave }: { data: UserData; today: string; onSave: (s: Slot[]) => Promise<void> }) {
   const [draft, setDraft] = useState<DraftSlot[]>()

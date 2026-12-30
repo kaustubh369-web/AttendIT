@@ -99,6 +99,8 @@ export function parseTimetable(words: Word[]): DraftSlot[] {
     const room = ROOM.exec(text)
     if (room && text.replace(room[0], '').replace(/\W/g, '').length >= 2) text = text.replace(room[0], ' ')
     text = text.replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').replace(/^[\s,;:\-]+|[\s,;:\-]+$/g, '')
+    // "OS" is often read as "0s".
+    text = text.replace(/\b0([a-z])\b/gi, (_, c: string) => `O${c.toUpperCase()}`)
     if (text.replace(/\W/g, '').length < 2 || BREAK.test(text)) continue
     out.push({ day: c.day, start: cols[c.from].start, end: cols[c.to].end, subject: text, ...(room ? { room: room[1] } : {}) })
   }

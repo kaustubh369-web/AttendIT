@@ -145,7 +145,7 @@ input:not([type=checkbox]), select { min-height: 46px; width: 100%; padding: 6px
 .grid-scroll { height: calc(100dvh - 130px); min-height: 380px; overflow: auto; border: 2px solid var(--line); border-radius: 6px; background: var(--surface); }
 .grid { min-width: 720px; }
 .grid-days { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 64px repeat(6, 1fr); height: 40px; align-items: center; background: var(--night); color: #fff; font: 700 17px var(--head); text-align: center; } .grid-days .now { color: var(--yellow); }
-.grid-body { position: relative; display: grid; grid-template-columns: 64px repeat(6, 1fr); height: 1344px; background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 56px); }
+.grid-body { position: relative; display: grid; grid-template-columns: 64px repeat(6, 1fr); height: 1536px; background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 64px); }
 .hours { position: sticky; left: 0; z-index: 2; background: var(--surface); border-right: 2px solid var(--line); } .hours span { position: absolute; right: 8px; padding-top: 2px; font-size: 14px; color: var(--soft); white-space: nowrap; }
 .col { position: relative; border-right: 1px solid var(--line); }
 .block { position: absolute; inset-inline: 3px; overflow: hidden; padding: 4px 8px; border-radius: 5px; font-size: 13px; line-height: 1.25; color: #fff; } .block strong { display: block; font: 700 15px/1.15 var(--head); overflow-wrap: anywhere; } .block span { display: block; }
@@ -179,8 +179,9 @@ table { width: 100%; border-collapse: collapse; background: var(--surface); font
   .app > nav a { flex: 1; flex-direction: column; justify-content: center; gap: 1px; min-height: 54px; padding: 4px; font-size: 13px; }
   .status { gap: 14px; padding-top: calc(18px + env(safe-area-inset-top)); flex-wrap: wrap; } .status .stampy { width: 84px; height: 84px; } .status > div { flex: 1 1 200px; padding-bottom: 14px; } .overall { flex: 1 0 100%; order: -1; text-align: left; padding: 0; display: flex; align-items: baseline; gap: 8px; }
   .verdict { font-size: 16px; } .days .icon-btn { width: 32px; } .strip { gap: 3px; }
+  .page .setup-nav { bottom: calc(66px + env(safe-area-inset-bottom)); }
   .setup-head .stampy { width: 72px; height: 72px; } .setup-head, .setup-body { padding-inline: 16px; }
-  .slot-row { grid-template-columns: 1fr 1fr 44px; padding: 12px 0; border-bottom: 1px solid var(--line); } .slot-row .subject { grid-column: 1 / 3; } .slot-row .room { grid-column: 1 / 3; grid-row: 2; } .slot-row .icon-btn { grid-column: 3; grid-row: 1; }
+  .slot-row { grid-template-columns: 1fr 1fr 44px; padding: 12px 0; border-bottom: 1px solid var(--line); } .slot-row .subject { grid-column: 1 / 3; } .slot-row .room { grid-column: 1 / 3; } .slot-row label:nth-of-type(1) { grid-column: 1; } .slot-row .icon-btn { grid-column: 3; grid-row: 1; }
   .card { grid-template-columns: 86px minmax(0, 1fr); padding: 14px; gap: 4px 12px; } .card > .ink { font-size: 15px; top: auto; bottom: 122px; right: 10px; }
   .grid-scroll { height: calc(100dvh - 220px); } .week-pick { width: 100%; justify-content: space-between; } .filters label { flex: 1 0 100%; }
 }

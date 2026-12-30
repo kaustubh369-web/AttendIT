@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Mark, UserData } from '../types'
-import { preview, tally, type Occurrence } from '../lib/attendance'
+import { percent, preview, tally, type Occurrence } from '../lib/attendance'
 import { play } from '../lib/sound'
 import { DAYS, addDays, daysBetween, fmtDate, fmtTime, weekStart, weekday } from '../lib/time'
 import { classes, pctText, quip } from '../lib/verdict'
@@ -96,7 +96,7 @@ function ClassCard({ o, all, future, fresh, onStamp }: { o: Occurrence; all: Occ
       <div className="when"><strong>{fmtTime(o.slot.start)}</strong><span>{fmtTime(o.slot.end)}</span></div>
       <div className="what">
         <h3>{o.slot.subject}</h3>
-        <p>{o.slot.room ? `${o.slot.room}, ` : ''}{pctText(preview({ ...t }, undefined, 'S'))} in this subject</p>
+        <p>{o.slot.room ? `${o.slot.room}, ` : ''}{t.present + t.absent ? `${pctText(percent(t.present, t.absent))} in this subject` : 'Nothing stamped yet'}</p>
         <p className="quip" aria-live="polite">{fresh}</p>
       </div>
       {o.mark && <span className={`ink ${o.mark}`} aria-hidden="true">{words[o.mark]}</span>}

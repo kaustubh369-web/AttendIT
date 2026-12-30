@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One document per student, readable and writable only by that student.
+    match /users/{uid} {
+      function mine() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['version', 'semester', 'rules', 'slots', 'marks'])
+          && d.keys().hasAll(['version', 'semester', 'rules', 'slots', 'marks'])
+          && d.version == 1
+          && d.semester is map && d.rules is map
+          && d.slots is list && d.slots.size() <= 400
+          && d.marks is map && d.marks.size() <= 5000;
+      }
+      allow read, delete: if mine();
+      allow create, update: if mine() && valid();
+    }
+  }
+}

@@ -9,7 +9,7 @@
     "build": "npm run ocr:assets && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run src",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-attendit \"vitest run rules\""
+    "test:rules": "npx firebase-tools@16 emulators:exec --only firestore --project demo-attendit \"vitest run rules\""
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^6.0.1",

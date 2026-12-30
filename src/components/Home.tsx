@@ -15,7 +15,7 @@ const tabs = [
   ['today', 'Classes', 'M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4'],
   ['timetable', 'Timetable', 'M4 4h16v16H4z M4 9.5h16 M4 15h16 M10 4v16'],
   ['stats', 'Analytics', 'M12 3a9 9 0 1 0 9 9h-9z M15 3.6A9 9 0 0 1 20.4 9H15z'],
-  ['settings', 'Settings', 'M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 4.5v5 M9 14.5v5'],
+  ['preferences', 'Settings', 'M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 4.5v5 M9 14.5v5'],
 ] as const
 type Tab = (typeof tabs)[number][0]
 const readTab = (): Tab => tabs.find(([id]) => `#${id}` === location.hash)?.[0] ?? 'today'
@@ -74,7 +74,7 @@ export function Home({ data, store, account }: { data: UserData; store: Store; a
         {tab === 'today' && <Today data={data} all={all} today={today} onMarks={(m) => guard(store.setMarks(m))} />}
         {tab === 'timetable' && <Week data={data} today={today} onSave={(slots) => store.update({ slots })} />}
         {tab === 'stats' && <Stats data={data} all={all} today={today} />}
-        {tab === 'settings' && <Settings data={data} store={store} account={account} />}
+        {tab === 'preferences' && <Settings data={data} store={store} account={account} />}
       </main>
     </div>
   )
