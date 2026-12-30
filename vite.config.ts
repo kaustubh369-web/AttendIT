@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  // Relative URLs, so the same build works on GitHub Pages (/attendit/) and on a custom domain.
+  // Relative URLs, so the same build works at any address.
   base: './',
   plugins: [
     react(),
