@@ -4,6 +4,7 @@ import type { DraftSlot, Rules, Semester, UserData } from '../types'
 import { newId, slotProblems } from '../lib/attendance'
 import { fileProblem, readTimetable } from '../lib/timetable'
 import { RulesFields, SemesterFields, rulesProblem, semesterProblem } from './SemesterForm'
+import { Credit } from './Credit'
 import { Stampy } from './Stampy'
 import { TimetableEditor } from './TimetableEditor'
 
@@ -88,6 +89,7 @@ export function Setup({ account, onDone }: { account: Account; onDone: (d: UserD
           {step > 0 ? <button className="btn plain" onClick={() => go(step - 1)}>Back</button> : <button className="btn plain" onClick={() => { keepDraft(null); account.signOut() }}>Sign out</button>}
           {step > 0 && <button className="btn" onClick={next} disabled={saving}>{step === 3 ? (saving ? 'Saving' : 'Open my dashboard') : 'Continue'}</button>}
         </div>
+        <Credit />
       </div>
     </main>
   )
