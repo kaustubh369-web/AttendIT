@@ -10,8 +10,7 @@ npm install
 npm run dev
 ```
 
-This talks to the hosted Supabase project. Until Google sign-in is switched on there, the app offers a try-out mode
-that saves on the device. `VITE_TRYOUT=1` builds a version with only that mode.
+This talks to the hosted Supabase project. `VITE_TRYOUT=1` builds a version without accounts that saves on the device only.
 
 | Command | What it does |
 | --- | --- |
@@ -35,8 +34,6 @@ Accounts and attendance live in Supabase. The database is already set up from `s
 4. In [URL Configuration](https://supabase.com/dashboard/project/uauhbqlgtpagusupduoc/auth/url-configuration), set the Site URL to
    the site's address, such as `https://attendit.pages.dev/`, and add the same address to the redirect URLs.
 
-The app notices by itself when Google is on.
-
 ## Test the database
 
 With Docker running:
@@ -52,10 +49,11 @@ Some networks do not resolve `supabase.co`, so the live site never sends a brows
 the site, and everything else goes through the site's own `/api`, which `functions/api` passes on to Supabase. The host therefore has to
 run that function. It is set up for [Cloudflare Pages](https://pages.cloudflare.com):
 import this repository with production branch `main`, build command `npm run build` and output directory `dist`.
-Every merge to `main` then updates the site. After the first deployment, put its address in Supabase (step 4 above).
+Every change to `main` then updates the site by itself in about two minutes, unless the build or a test fails: then the last
+working version stays up. After the first deployment, put its address in Supabase (step 4 above).
 
 Cloudflare's free plan runs the function 100,000 times a day. Supabase limits sign-ins and session renewals per address, and all students
-now share one, so raise the token refresh limit under **Authentication > Rate Limits** if many students get "Try again in a minute".
+now share one, so raise the token refresh limit under **Authentication > Rate Limits** if many students see "AttendIT is very busy right now".
 
 ## How the numbers work
 

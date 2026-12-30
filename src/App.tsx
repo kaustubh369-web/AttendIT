@@ -19,20 +19,19 @@ export function App() {
   const [data, setData] = useState<UserData | null | undefined>()
   const [error, setError] = useState('')
   const [api, setApi] = useState<typeof import('./lib/supabase')>()
-  const [signInFailed, setSignInFailed] = useState(false)
-  const [google, setGoogle] = useState<boolean>()
+  const [signIn, setSignIn] = useState<'waiting' | 'failed'>()
+  const [leaving, setLeaving] = useState(false)
 
   useEffect(() => {
     if (!cloud) return
     let stop = () => {}
     let gone = false
-    import('./lib/supabase').then((m) => { if (!gone) { setApi(m); stop = m.watchPerson(setUser, () => setSignInFailed(true)) } })
+    import('./lib/supabase').then((m) => { if (!gone) { setApi(m); stop = m.watchPerson(setUser, setSignIn) } })
       .catch(() => setError('AttendIT could not load. Check your connection and reload.'))
     return () => { gone = true; stop() }
   }, [])
 
   const uid = user?.id
-  useEffect(() => { if (api && user === null) void api.googleReady().then(setGoogle) }, [api, user])
 
   const store: Store | null = useMemo(
     () => (uid && api ? api.cloudStore(uid) : guest ? deviceStore() : null), [uid, api, guest])
@@ -40,21 +39,22 @@ export function App() {
   useEffect(() => {
     setData(undefined)
     setError('')
-    return store?.subscribe(setData, () => setError('Your attendance could not be loaded. Check your connection and reload.'))
+    return store?.subscribe((d) => { setData(d); setError('') }, () => setError('Your attendance could not be loaded yet. AttendIT will keep trying.'))
   }, [store])
 
   const enterGuest = () => { try { localStorage.setItem(GUEST, '1') } catch { /* this visit only */ } setGuest(true) }
   const leaveGuest = () => { try { localStorage.removeItem(GUEST) } catch { /* nothing saved */ } setGuest(false) }
 
-  if (error) return <Splash text={error} />
-  if (user === undefined) return <Splash text="Opening your register" />
-  if (!store) return <SignIn failed={signInFailed} onSignIn={api && google ? api.signIn : null} onGuest={!cloud || google === false ? enterGuest : null} />
+  if (error) return <Splash text={error} retry />
+  if (leaving) return <Splash text="Signing you out" />
+  if (user === undefined) return <Splash text={signIn === 'waiting' ? 'AttendIT is very busy right now. Keep this page open and you will be signed in as soon as there is room.' : 'Opening your register'} />
+  if (!store) return <SignIn failed={signIn === 'failed'} onSignIn={api ? api.signIn : null} onGuest={cloud ? null : enterGuest} />
   if (data === undefined) return <Splash text="Opening your register" />
 
   const account: Account = user && api
     ? {
       email: user.email,
-      signOut: () => void (async () => { await store.leave?.(); await api.signOut() })(),
+      signOut: () => void (async () => { setLeaving(true); try { await store.leave?.(); await api.signOut() } finally { setLeaving(false) } })(),
       deleteAccount: () => api.deleteAccount(user.id),
     }
     : { signOut: leaveGuest, deleteAccount: async () => { await store.clear(); leaveGuest() } }
@@ -62,6 +62,11 @@ export function App() {
   return data ? <Home data={data} store={store} account={account} /> : <Setup account={account} onDone={(d) => store.save(d)} />
 }
 
-function Splash({ text }: { text: string }) {
-  return <main className="splash"><Stampy mood="happy" size={120} /><p role="status">{text}</p></main>
+export function Splash({ text, retry }: { text: string; retry?: boolean }) {
+  return (
+    <main className="splash">
+      <Stampy mood="happy" size={120} /><p role="status">{text}</p>
+      {retry && <button className="btn" onClick={() => location.reload()}>Reload</button>}
+    </main>
+  )
 }

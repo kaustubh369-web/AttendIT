@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Account } from '../App'
 import type { DraftSlot, Rules, Semester, UserData } from '../types'
 import { newId, slotProblems } from '../lib/attendance'
@@ -7,16 +7,31 @@ import { RulesFields, SemesterFields, rulesProblem, semesterProblem } from './Se
 import { Stampy } from './Stampy'
 import { TimetableEditor } from './TimetableEditor'
 
+/** What has been filled in so far, so a reload or a phone closing the tab does not lose it. */
+const DRAFT = 'attendit:draft'
+interface Draft { step: number; slots: DraftSlot[]; semester: Semester; rules: Rules; notice: string }
+function readDraft(): Partial<Draft> {
+  try {
+    const d: Partial<Draft> = JSON.parse(sessionStorage.getItem(DRAFT) ?? '{}')
+    // Empty number fields are NaN, which JSON turns into null.
+    return { ...d, rules: d.rules && { target: d.rules.target ?? NaN, marks: d.rules.marks ?? NaN, debar: d.rules.debar ?? NaN } }
+  } catch { return {} }
+}
+const keepDraft = (d: Draft | null) => { try { d ? sessionStorage.setItem(DRAFT, JSON.stringify(d)) : sessionStorage.removeItem(DRAFT) } catch { /* not kept */ } }
+
 const ITER: Rules = { target: 75, marks: 5, debar: 40 }
 
 export function Setup({ account, onDone }: { account: Account; onDone: (d: UserData) => Promise<void> }) {
-  const [step, setStep] = useState(0)
-  const [slots, setSlots] = useState<DraftSlot[]>([])
-  const [semester, setSemester] = useState<Semester>({ start: '', end: '' })
-  const [rules, setRules] = useState<Rules>({ target: NaN, marks: NaN, debar: NaN })
-  const [notice, setNotice] = useState('')
+  const [draft] = useState(readDraft)
+  const [step, setStep] = useState(draft.step ?? 0)
+  const [slots, setSlots] = useState<DraftSlot[]>(draft.slots ?? [])
+  const [semester, setSemester] = useState<Semester>(draft.semester ?? { start: '', end: '' })
+  const [rules, setRules] = useState<Rules>(draft.rules ?? { target: NaN, marks: NaN, debar: NaN })
+  const [notice, setNotice] = useState(draft.notice ?? '')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  useEffect(() => keepDraft({ step, slots, semester, rules, notice }), [step, slots, semester, rules, notice])
 
   const go = (n: number) => { setError(''); setStep(n); scrollTo(0, 0) }
   const next = async () => {
@@ -35,7 +50,8 @@ export function Setup({ account, onDone }: { account: Account; onDone: (d: UserD
         version: 1, semester, rules, marks: {},
         slots: slots.map((s) => ({ id: newId(), day: s.day, start: s.start, end: s.end, subject: s.subject.trim(), ...(s.room?.trim() ? { room: s.room.trim() } : {}) })),
       })
-    } catch { setError('Could not save. Check your connection and try again.'); setSaving(false) }
+      keepDraft(null)
+    } catch { setError('Could not save. Nothing you entered is lost. Try again in a minute.'); setSaving(false) }
   }
 
   const titles = ['Add your timetable', 'Check your timetable', 'When does the semester run?', 'What are your college’s rules?']
@@ -69,7 +85,7 @@ export function Setup({ account, onDone }: { account: Account; onDone: (d: UserD
         </>}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="setup-nav">
-          {step > 0 ? <button className="btn plain" onClick={() => go(step - 1)}>Back</button> : <button className="btn plain" onClick={account.signOut}>Sign out</button>}
+          {step > 0 ? <button className="btn plain" onClick={() => go(step - 1)}>Back</button> : <button className="btn plain" onClick={() => { keepDraft(null); account.signOut() }}>Sign out</button>}
           {step > 0 && <button className="btn" onClick={next} disabled={saving}>{step === 3 ? (saving ? 'Saving' : 'Open my dashboard') : 'Continue'}</button>}
         </div>
       </div>

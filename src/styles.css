@@ -40,12 +40,15 @@ button:disabled { cursor: not-allowed; }
 .icon-btn:disabled { opacity: .3; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .note { color: var(--soft); font-size: 15px; } .note a { color: var(--link); }
+.waiting { margin-bottom: 14px; }
+/* A stamp lands from above the page; it must not make the page scroll sideways while it does. */
+.app main { overflow-x: clip; }
 .error { color: var(--absent-ink); font-weight: 600; }
 .ok { color: var(--present-ink); font-weight: 600; }
 .lead { max-width: 60ch; margin-bottom: 20px; font-size: 17px; }
 
 /* Splash and sign-in */
-.splash { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; background: var(--violet); color: var(--on-violet); font-size: 18px; }
+.splash { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; background: var(--violet); color: var(--on-violet); font-size: 18px; } .splash p { max-width: 36ch; }
 .signin { min-height: 100dvh; display: grid; grid-template-columns: 1.1fr 1fr; background: var(--surface); }
 .signin-art { position: relative; overflow: hidden; display: grid; place-items: center; background: var(--violet); }
 .signin-art .stampy { position: relative; }

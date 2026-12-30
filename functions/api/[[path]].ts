@@ -5,14 +5,17 @@
 const SUPABASE = 'https://uauhbqlgtpagusupduoc.supabase.co'
 
 /** Only what the app uses. */
-const ALLOWED = /^\/(auth\/v1\/(settings|token|user|logout)|rest\/v1\/(registers|rpc\/(set_marks|delete_my_account)))$/
+const ALLOWED = /^\/(auth\/v1\/(token|user|logout)|rest\/v1\/(registers|rpc\/(stamp|set_marks|delete_my_account)))$/
 const SEND = ['accept', 'accept-profile', 'apikey', 'authorization', 'content-profile', 'content-type', 'prefer', 'x-client-info', 'x-supabase-api-version']
 const RETURN = ['content-range', 'content-type', 'preference-applied', 'retry-after', 'www-authenticate', 'x-supabase-api-version']
+
+/** Tells the app that an answer came from here, not from an error page of the host. */
+const OURS = 'x-attendit'
 
 const pick = (from: Headers, names: string[]) =>
   new Headers(names.flatMap((n) => { const v = from.get(n); return v === null ? [] : [[n, v] as [string, string]] }))
 
-const refuse = (status: number, message: string) => Response.json({ message }, { status, headers: { 'cache-control': 'no-store' } })
+const refuse = (status: number, message: string) => Response.json({ message }, { status, headers: { 'cache-control': 'no-store', [OURS]: '1' } })
 
 /** SUPABASE_URL is only set to test against a local Supabase. */
 export async function onRequest({ request, env }: { request: Request; env: { SUPABASE_URL?: string } }): Promise<Response> {
@@ -27,13 +30,17 @@ export async function onRequest({ request, env }: { request: Request; env: { SUP
       headers: pick(request.headers, SEND),
       body: request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer(),
       redirect: 'manual',
+      signal: AbortSignal.timeout(10_000),
     })
   } catch { return refuse(502, 'Supabase did not answer') }
 
   const headers = pick(answer.headers, RETURN)
-  // Supabase counts requests per address, and all students share this one. The Supabase client
-  // signs a student out on "too many requests", but keeps the session and tries again on 503.
-  const status = answer.status === 429 ? 503 : answer.status
+  // The Supabase client signs a student out on any refusal, but on 503 it keeps the session and tries
+  // again. So 503 stands for everything that passes by itself: too many requests (Supabase counts them
+  // per address, and all students share this one), a paused or broken project, and error pages.
+  const refusal = answer.headers.get('content-type')?.includes('json') ?? false
+  const status = answer.ok || (answer.status >= 400 && answer.status < 500 && answer.status !== 429 && refusal) ? answer.status : 503
+  headers.set(OURS, '1')
   headers.set('cache-control', 'no-store')
   headers.set('x-content-type-options', 'nosniff')
   return new Response(answer.body, { status, headers })

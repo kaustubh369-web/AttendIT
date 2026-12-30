@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Account } from '../App'
 import type { UserData } from '../types'
 import type { Store } from '../lib/store'
@@ -15,6 +15,8 @@ export function Settings({ data, store, account }: { data: UserData; store: Stor
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => { void store.refresh?.() }, [store])
 
   const run = async (job: () => Promise<void>, done: string) => {
     setMsg(undefined); setBusy(true)
