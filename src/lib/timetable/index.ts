@@ -1,8 +1,4 @@
-import { appCheckSiteKey, firebaseConfig } from '../../firebaseConfig'
 import type { DraftSlot } from '../../types'
-
-/** True when pictures go to Google's Gemini rather than being read on the device. */
-export const usesAI = Boolean(firebaseConfig && appCheckSiteKey)
 
 export const MAX_BYTES = 10 * 1024 * 1024
 
@@ -16,13 +12,6 @@ export async function fileProblem(file: File): Promise<string | null> {
 }
 
 export async function readTimetable(file: File, onProgress: (f: number) => void): Promise<DraftSlot[]> {
-  if (usesAI) {
-    try {
-      const { readWithAI } = await import('./ai')
-      const rows = await readWithAI(file)
-      if (rows.length) return rows
-    } catch (e) { console.warn('AI reader unavailable, reading on this device instead', e) }
-  }
   const { readOnDevice } = await import('./ocr')
   return readOnDevice(file, onProgress)
 }

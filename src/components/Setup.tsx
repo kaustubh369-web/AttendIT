@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { Account } from '../App'
 import type { DraftSlot, Rules, Semester, UserData } from '../types'
 import { newId, slotProblems } from '../lib/attendance'
-import { fileProblem, readTimetable, usesAI } from '../lib/timetable'
+import { fileProblem, readTimetable } from '../lib/timetable'
 import { RulesFields, SemesterFields, rulesProblem, semesterProblem } from './SemesterForm'
 import { Stampy } from './Stampy'
 import { TimetableEditor } from './TimetableEditor'
@@ -118,7 +118,6 @@ export function Upload({ onRead }: { onRead: (rows: DraftSlot[], message: string
       </button>
       <input ref={input} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => { void take(e.target.files?.[0]); e.target.value = '' }} />
       {error && <p className="error" role="alert">{error}</p>}
-      {usesAI && <p className="note">Your picture is sent to Google’s Gemini to be read. AttendIT does not keep it.</p>}
       <button className="btn plain" disabled={busy !== null} onClick={() => onRead([], 'Add each class you have in a normal week.')}>Type it in instead</button>
     </div>
   )

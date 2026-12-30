@@ -1,0 +1,31 @@
+# Settings for the local copy of Supabase used in development and tests.
+project_id = "attendit"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5199"]
+
+[auth.email]
+enable_confirmations = false
+
+# Not used by the app.
+[storage]
+enabled = false
+[realtime]
+enabled = false
+[studio]
+enabled = false
+[analytics]
+enabled = false
+[edge_runtime]
+enabled = false
+[local_smtp]
+enabled = false
