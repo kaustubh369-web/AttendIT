@@ -58,10 +58,13 @@ button:disabled { cursor: not-allowed; }
 .ink.big.P { color: #5fe3b6; top: 12%; left: 8%; transform: rotate(-9deg); }
 .ink.big.A { color: #ff9c92; bottom: 11%; left: 13%; transform: rotate(6deg); }
 .ink.big.S { color: #c9c0ff; top: 24%; right: 5%; transform: rotate(11deg); }
-.signin-copy { position: relative; display: grid; align-content: center; justify-items: start; gap: 18px; padding: 40px clamp(20px, 6vw, 88px) 76px; }
+.signin-copy { position: relative; display: grid; align-content: center; justify-items: start; gap: 18px; padding: 40px clamp(20px, 6vw, 88px) 100px; }
 .signin-copy h1 { font-size: clamp(48px, 7vw, 84px); font-weight: 800; }
-.signin-copy > .credit { position: absolute; bottom: 24px; left: clamp(20px, 6vw, 88px); font: 600 18px/1.3 var(--head); }
-.signin-copy > p:not(.note, .error, .credit) { font-size: 20px; max-width: 32ch; }
+.credit { display: flex; align-items: center; gap: 9px; width: fit-content; margin: 28px auto 0; min-height: 44px; padding: 6px 13px; border-radius: 10px; background: #17132e; color: #fff; font: 600 16px/1 var(--head); text-decoration: none; }
+.credit:hover { background: #2a2450; }
+.credit img { display: block; width: auto; height: 24px; } .credit svg { width: 19px; height: 19px; flex: none; }
+.credit.big { position: absolute; bottom: 22px; left: clamp(20px, 6vw, 88px); margin: 0; padding: 8px 15px; } .credit.big img { height: 32px; } .credit.big svg { width: 23px; height: 23px; margin-left: 3px; }
+.signin-copy > p:not(.note, .error) { font-size: 20px; max-width: 32ch; }
 .google { display: inline-flex; align-items: center; gap: 12px; background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 2px #747775; }
 
 /* Setup */
@@ -177,7 +180,7 @@ table { width: 100%; border-collapse: collapse; background: var(--surface); font
   .card > .ink { left: auto; right: 16px; top: 20px; translate: none; }
 }
 @media (max-width: 760px) {
-  .signin { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 44dvh) 1fr; } .signin-copy { align-content: start; padding-block: 28px 76px; }
+  .signin { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 44dvh) 1fr; } .signin-copy { align-content: start; padding-block: 28px 100px; }
   .app { display: block; } .app > main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   .app > nav { position: fixed; inset: auto 0 0; z-index: 10; height: auto; flex-direction: row; justify-content: space-around; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); } .app > nav .brand { display: none; }
   .app > nav a { flex: 1; flex-direction: column; justify-content: center; gap: 1px; min-height: 54px; padding: 4px; font-size: 13px; }
@@ -189,4 +192,5 @@ table { width: 100%; border-collapse: collapse; background: var(--surface); font
   .card { grid-template-columns: 86px minmax(0, 1fr); padding: 14px; gap: 4px 12px; } .card > .ink { font-size: 15px; top: auto; bottom: 122px; right: 10px; }
   .grid-scroll { height: calc(100dvh - 220px); } .week-pick { width: 100%; justify-content: space-between; } .filters label { flex: 1 0 100%; }
 }
+@media (max-width: 380px) { .credit.big { padding-inline: 11px; font-size: 14px; gap: 8px; } .credit.big img { height: 24px; } .credit.big svg { width: 19px; height: 19px; margin: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

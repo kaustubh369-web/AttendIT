@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Credit } from './Credit'
 import { Stampy } from './Stampy'
 
 /** Google refuses to open inside the browsers built into these apps. */
@@ -40,7 +41,7 @@ export function SignIn({ failed, onSignIn, onGuest }: { failed: boolean; onSignI
           <button className="btn plain" onClick={onGuest}>Try it on this device</button>
         </>}
         <p className="note"><a href="privacy.html">Privacy policy</a></p>
-        <p className="credit">Dev - Kaustubh</p>
+        <Credit big />
       </div>
     </main>
   )

@@ -5,6 +5,7 @@ import type { Store } from '../lib/store'
 import { forecast, occurrences, streak, tally } from '../lib/attendance'
 import { toKey } from '../lib/time'
 import { headline, pctText, verdict } from '../lib/verdict'
+import { Credit } from './Credit'
 import { Stampy, moodFor } from './Stampy'
 import { Today } from './Today'
 import { Week } from './Week'
@@ -78,6 +79,7 @@ export function Home({ data, store, account }: { data: UserData; store: Store; a
         {tab === 'timetable' && <Week data={data} today={today} onEdit={() => void store.refresh?.()} onSave={(slots) => store.update({ slots })} />}
         {tab === 'stats' && <Stats data={data} all={all} today={today} />}
         {tab === 'preferences' && <Settings data={data} store={store} account={account} />}
+        <Credit />
       </main>
     </div>
   )
