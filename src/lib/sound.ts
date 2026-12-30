@@ -4,6 +4,14 @@ const files = import.meta.glob<string>('../sounds/*.{mp3,wav,ogg,m4a}', { eager:
 const names: Record<Mark, string> = { P: 'present', A: 'absent', S: 'suspended' }
 const custom = (m: Mark) => Object.entries(files).find(([path]) => path.includes(`/${names[m]}.`))?.[1]
 
+// Loaded up front, so the first tap is not late.
+const clips: Partial<Record<Mark, HTMLAudioElement>> = {}
+if (typeof Audio !== 'undefined')
+  for (const m of ['P', 'A', 'S'] as const) {
+    const url = custom(m)
+    if (url) { clips[m] = new Audio(url); clips[m].preload = 'auto' }
+  }
+
 const KEY = 'attendit:muted'
 export const isMuted = () => { try { return localStorage.getItem(KEY) === '1' } catch { return false } }
 export const setMuted = (v: boolean) => { try { localStorage.setItem(KEY, v ? '1' : '0') } catch { /* not saved */ } }
@@ -67,8 +75,10 @@ const builtIn: Record<Mark, () => void> = {
 export function play(mark: Mark, evenIfMuted = false) {
   navigator.vibrate?.(mark === 'A' ? [40, 60, 120] : 25)
   if (isMuted() && !evenIfMuted) return
-  const url = custom(mark)
-  if (url) { void new Audio(url).play().catch(() => {}); return }
+  // Quick taps replace the sound rather than piling up.
+  for (const c of Object.values(clips)) c.pause()
+  const clip = clips[mark]
+  if (clip) { clip.currentTime = 0; void clip.play().catch(() => {}); return }
   try {
     if (!ctx) {
       ctx = new AudioContext()
