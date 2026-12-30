@@ -24,7 +24,7 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globIgnores: ['ocr/**', '**/*devanagari*'], globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,wav,ogg,m4a}'] },
+      workbox: { navigateFallbackDenylist: [/^\/(api|google)/], globIgnores: ['ocr/**', '**/*devanagari*'], globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,wav,ogg,m4a}'] },
     }),
   ],
 })
