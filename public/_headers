@@ -1,0 +1,9 @@
+# Read by Cloudflare Pages.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# File names here change with their contents, so browsers can keep them.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
