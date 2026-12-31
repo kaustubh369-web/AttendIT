@@ -12,5 +12,6 @@ test('a page in use waits until the student looks away', () => {
 })
 test('a form or a sign-in is never interrupted', () => {
   expect(maySwitch({ ...page, hidden: true, form: true })).toBe(false)
+  expect(maySwitch({ ...page, touched: false, form: true })).toBe(false)
   expect(maySwitch({ ...page, touched: false, hidden: true, signingIn: true })).toBe(false)
 })
