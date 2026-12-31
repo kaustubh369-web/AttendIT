@@ -5,6 +5,9 @@ import { newId, slotProblems } from '../lib/attendance'
 import { fileProblem, readTimetable } from '../lib/timetable'
 import { RulesFields, SemesterFields, rulesProblem, semesterProblem } from './SemesterForm'
 import { Credit } from './Credit'
+import { Notice } from './Notice'
+import { ReportForm } from './ReportForm'
+import { useSite } from '../lib/site'
 import { Stampy } from './Stampy'
 import { TimetableEditor } from './TimetableEditor'
 
@@ -20,10 +23,9 @@ function readDraft(): Partial<Draft> {
 }
 const keepDraft = (d: Draft | null) => { try { d ? sessionStorage.setItem(DRAFT, JSON.stringify(d)) : sessionStorage.removeItem(DRAFT) } catch { /* not kept */ } }
 
-const ITER: Rules = { target: 75, marks: 5, debar: 40 }
-
 export function Setup({ account, onDone }: { account: Account; onDone: (d: UserData) => Promise<void> }) {
   const [draft] = useState(readDraft)
+  const { example } = useSite()
   const [step, setStep] = useState(draft.step ?? 0)
   const [slots, setSlots] = useState<DraftSlot[]>(draft.slots ?? [])
   const [semester, setSemester] = useState<Semester>(draft.semester ?? { start: '', end: '' })
@@ -67,6 +69,7 @@ export function Setup({ account, onDone }: { account: Account; onDone: (d: UserD
         <Stampy mood="happy" size={92} />
       </header>
       <div className="setup-body">
+        <Notice />
         {step === 0 && <Upload onRead={(rows, message) => { setSlots(rows); setNotice(message); go(1) }} />}
         {step === 1 && <>
           <p className={slots.length ? 'lead' : 'lead warn'}>{notice}</p>
@@ -79,8 +82,8 @@ export function Setup({ account, onDone }: { account: Account; onDone: (d: UserD
         {step === 3 && <>
           <p className="lead">This is how AttendIT works out what you need to attend and when you are at risk.</p>
           <div className="example">
-            <p><strong>Example: ITER, SOA</strong><br />75% attendance earns 5 marks. Below 40% you are debarred.</p>
-            <button className="btn small" onClick={() => setRules(ITER)}>Use these</button>
+            <p><strong>Example: {example.name}</strong><br />{example.target}% attendance earns {example.marks} marks. Below {example.debar}% you are debarred.</p>
+            <button className="btn small" onClick={() => setRules({ target: example.target, marks: example.marks, debar: example.debar })}>Use these</button>
           </div>
           <RulesFields value={rules} onChange={setRules} />
         </>}
@@ -89,6 +92,7 @@ export function Setup({ account, onDone }: { account: Account; onDone: (d: UserD
           {step > 0 ? <button className="btn plain" onClick={() => go(step - 1)}>Back</button> : <button className="btn plain" onClick={() => { keepDraft(null); account.signOut() }}>Sign out</button>}
           {step > 0 && <button className="btn" onClick={next} disabled={saving}>{step === 3 ? (saving ? 'Saving' : 'Open my dashboard') : 'Continue'}</button>}
         </div>
+        {account.report && <details className="stuck"><summary>Stuck? Report a problem</summary><ReportForm send={account.report} /></details>}
         <Credit />
       </div>
     </main>

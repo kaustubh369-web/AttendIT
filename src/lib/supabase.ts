@@ -4,6 +4,7 @@ import { openGoogle, takeAnswer } from './google'
 import { apiFetch } from './apiFetch'
 import type { Mark, UserData } from '../types'
 import type { Store } from './store'
+import { isSaving, type Report } from './site'
 
 const { url, key } = supabaseConfig!
 const SESSION = 'attendit:session'
@@ -42,6 +43,15 @@ async function exchange(google: { token: string; nonce: string }): Promise<boole
 const finished: Promise<boolean> = answer && 'token' in answer ? exchange(answer) : Promise.resolve(!answer || !('failed' in answer && answer.failed))
 void finished.then(() => { finishing = false })
 
+/** Google only sends people back to the front page, so the admin page leaves a note there to be sent on. */
+const NEXT = 'attendit:next'
+export const signInToAdmin = async () => { sessionStorage.setItem(NEXT, 'admin'); await signIn() }
+if (answer) {
+  let next: string | null = null
+  try { next = sessionStorage.getItem(NEXT); sessionStorage.removeItem(NEXT) } catch { /* no note */ }
+  if (next === 'admin') void finished.then(() => location.replace('/admin'))
+}
+
 export function watchPerson(cb: (p: Person | null) => void, onSignIn: (state: 'waiting' | 'failed') => void) {
   const wait = () => onSignIn('waiting')
   if (waiting && finishing) wait()
@@ -69,14 +79,21 @@ export async function deleteAccount(uid: string) {
   await signOut()
 }
 
+/** Throws 'limit' when the student has sent as many as one day allows. */
+export async function sendReport({ kind, message, reply }: Report) {
+  const device = `${navigator.userAgent.slice(0, 340)} (${innerWidth}x${innerHeight})`
+  const { error } = await supabase.rpc('send_report', { kind, message, reply, device })
+  if (error) throw error.hint === 'limit' ? new Error('limit') : error
+}
+
 type Changes = Record<string, Mark | null>
 /** `at` is the server's stamp on this copy, to skip fetching it again while nothing has changed. `checked` is when we last asked. */
 interface Saved { data: UserData | null; pending: Changes; at?: string; checked?: number }
 
 /** Students open the app many times an hour. Within this time their own device's copy is used without asking the server. */
-const FRESH = 30 * 60_000
+const fresh = () => (isSaving() ? 4 * 60 : 30) * 60_000
 /** Taps this close together travel as one request. */
-const GATHER = 1500
+const gather = () => (isSaving() ? 15_000 : 1500)
 const cacheKey = (uid: string) => `attendit:register:${uid}`
 const forget = (uid: string) => { try { localStorage.removeItem(cacheKey(uid)) } catch { /* nothing kept */ } }
 function readCache(uid: string): Saved | null {
@@ -143,7 +160,7 @@ export function cloudStore(uid: string): Store {
     put({ ...saved, data: saved.data && { ...saved.data, marks }, pending: left, at, checked: at ? Date.now() : 0 })
   }
   let soon: Promise<void> | undefined
-  const flushSoon = () => soon ??= new Promise((go) => setTimeout(go, GATHER)).then(() => { soon = undefined; return inTurn(flush) })
+  const flushSoon = () => soon ??= new Promise((go) => setTimeout(go, gather())).then(() => { soon = undefined; return inTurn(flush) })
   const pull = async () => {
     if (saved.data && saved.at) {
       const { data, error } = await supabase.from('registers').select('updated_at').eq('user_id', uid).maybeSingle()
@@ -168,7 +185,7 @@ export function cloudStore(uid: string): Store {
         .then(() => { fails = stuck ? fails + 1 : 0 }, (e) => { fails++; if (!known) onError(e) })
       const unsent = () => Object.keys(saved.pending).length > 0
       const age = () => Date.now() - (saved.checked ?? 0)
-      const due = () => !known || unsent() || age() > FRESH || age() < 0
+      const due = () => !known || unsent() || age() > fresh() || age() < 0
       const onShow = () => { if (document.hidden ? unsent() : due()) sync() }
       // Another tab changed the copy on this device.
       const onStorage = (e: StorageEvent) => {

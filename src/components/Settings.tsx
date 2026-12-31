@@ -4,6 +4,7 @@ import type { UserData } from '../types'
 import type { Store } from '../lib/store'
 import { currentSlots, subjectsOf } from '../lib/attendance'
 import { isMuted, play, setMuted } from '../lib/sound'
+import { ReportForm } from './ReportForm'
 import { RulesFields, SemesterFields, rulesProblem, semesterProblem } from './SemesterForm'
 
 export function Settings({ data, store, account }: { data: UserData; store: Store; account: Account }) {
@@ -57,6 +58,8 @@ export function Settings({ data, store, account }: { data: UserData; store: Stor
       <h2>Sounds</h2>
       <label className="check"><input type="checkbox" checked={!muted} onChange={(e) => { mute(!e.target.checked); setMuted(!e.target.checked) }} />Play a sound with each stamp</label>
       <div className="btns"><button className="btn small plain" onClick={() => play('P', true)}>Hear present</button><button className="btn small plain" onClick={() => play('A', true)}>Hear absent</button><button className="btn small plain" onClick={() => play('S', true)}>Hear suspended</button></div>
+
+      {account.report && <><h2>Tell us</h2><ReportForm send={account.report} /></>}
 
       <h2>{account.email !== undefined ? `Signed in as ${account.email}` : 'Trying it out on this device'}</h2>
       <div className="btns">
