@@ -4,12 +4,15 @@ const files = import.meta.glob<string>('../sounds/*.{mp3,wav,ogg,m4a}', { eager:
 const names: Record<Mark, string> = { P: 'present', A: 'absent', S: 'suspended' }
 const custom = (m: Mark) => Object.entries(files).find(([path]) => path.includes(`/${names[m]}.`))?.[1]
 
+/** How loud each sound file plays, from 0 to 1. iPhones ignore this and use the phone's own volume. */
+const volumes: Record<Mark, number> = { P: 0.5, A: 0.5, S: 0.75 }
+
 // Loaded up front, so the first tap is not late.
 const clips: Partial<Record<Mark, HTMLAudioElement>> = {}
 if (typeof Audio !== 'undefined')
   for (const m of ['P', 'A', 'S'] as const) {
     const url = custom(m)
-    if (url) { clips[m] = new Audio(url); clips[m].preload = 'auto' }
+    if (url) { clips[m] = new Audio(url); clips[m].preload = 'auto'; clips[m].volume = volumes[m] }
   }
 
 const KEY = 'attendit:muted'
