@@ -7,6 +7,9 @@ import { isMuted, play, setMuted } from '../lib/sound'
 import { ReportForm } from './ReportForm'
 import { RulesFields, SemesterFields, rulesProblem, semesterProblem } from './SemesterForm'
 
+/** India time on every device, so that two people can compare. */
+const version = new Date(__BUILT__).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+
 export function Settings({ data, store, account }: { data: UserData; store: Store; account: Account }) {
   const [semester, setSemester] = useState(data.semester)
   const [rules, setRules] = useState(data.rules)
@@ -76,6 +79,7 @@ export function Settings({ data, store, account }: { data: UserData; store: Stor
           </div>
         </div>
       )}
+      <p className="note" style={{ marginTop: 16 }}>App version: {version}</p>
     </section>
   )
 }
