@@ -1,8 +1,11 @@
 import type { Mark } from '../types'
 
-const files = import.meta.glob<string>('../sounds/*.{mp3,wav,ogg,m4a}', { eager: true, query: '?url', import: 'default' })
+const files = import.meta.glob<string>('../sounds/**/*.{mp3,wav,ogg,m4a}', { eager: true, query: '?url', import: 'default' })
 const names: Record<Mark, string> = { P: 'present', A: 'absent', S: 'suspended' }
-const custom = (m: Mark) => Object.entries(files).find(([path]) => path.includes(`/${names[m]}.`))?.[1]
+const find = (start: string) => Object.entries(files).find(([path]) => path.startsWith(`../sounds/${start}.`))?.[1]
+/** The sounds were still too loud on an iPhone, which ignores a volume set by a web page, so iPhones have quieter files of their own. */
+const iPhone = typeof navigator !== 'undefined' && /iPhone|iPod/.test(navigator.userAgent)
+const custom = (m: Mark) => (iPhone && find(`iphone/${names[m]}`)) || find(names[m])
 
 // Loaded up front, so the first tap is not late.
 const clips: Partial<Record<Mark, HTMLAudioElement>> = {}
