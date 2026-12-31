@@ -3,6 +3,7 @@ import { supabaseConfig } from './supabaseConfig'
 import type { Person } from './lib/supabase'
 import { deviceStore, type Store } from './lib/store'
 import type { UserData } from './types'
+import type { Report } from './lib/site'
 import { SignIn } from './components/SignIn'
 import { Setup } from './components/Setup'
 import { Home } from './components/Home'
@@ -11,7 +12,7 @@ import { Stampy } from './components/Stampy'
 const cloud = supabaseConfig !== null
 const GUEST = 'attendit:guest'
 
-export interface Account { email?: string; signOut: () => void; deleteAccount: () => Promise<void> }
+export interface Account { email?: string; signOut: () => void; deleteAccount: () => Promise<void>; report?: (r: Report) => Promise<void> }
 
 export function App() {
   const [user, setUser] = useState<Person | null | undefined>(cloud ? undefined : null)
@@ -56,6 +57,7 @@ export function App() {
       email: user.email,
       signOut: () => void (async () => { setLeaving(true); try { await store.leave?.(); await api.signOut() } finally { setLeaving(false) } })(),
       deleteAccount: () => api.deleteAccount(user.id),
+      report: api.sendReport,
     }
     : { signOut: leaveGuest, deleteAccount: async () => { await store.clear(); leaveGuest() } }
 

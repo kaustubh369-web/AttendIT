@@ -40,7 +40,7 @@ With Docker running:
 
 ```sh
 npx supabase start          # prints a PUBLISHABLE_KEY
-VITE_SUPABASE_KEY=<that key> npm run test:db
+VITE_SUPABASE_KEY=<that key> npm run test:db   # also needs psql
 ```
 
 ## Put it online
@@ -54,6 +54,13 @@ working version stays up. After the first deployment, put its address in Supabas
 
 Cloudflare's free plan runs the function 100,000 times a day. Supabase limits sign-ins and session renewals per address, and all students
 now share one, so raise the token refresh limit under **Authentication > Rate Limits** if many students see "AttendIT is very busy right now".
+
+## The admin page
+
+`/admin` shows totals, students' reports and the health of the site, and changes the announcement, the first page's text and the
+example rules. Those texts live in the database, in `public.site`, and win over the ones in `src/lib/site.ts`. It opens for
+Google accounts listed in the database only. To add one, run this in the
+[SQL editor](https://supabase.com/dashboard/project/uauhbqlgtpagusupduoc/sql/new): `insert into private.admins values ('name@gmail.com');` (small letters).
 
 ## How the numbers work
 

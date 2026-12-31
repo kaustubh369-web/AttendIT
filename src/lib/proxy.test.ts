@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { apiFetch } from './apiFetch'
-import { onRequest } from '../../functions/api/[[path]]'
+import { counts, onRequest } from '../../functions/api/[[path]]'
 
 const call = (path: string, init?: RequestInit) => onRequest({ request: new Request(`https://app.test${path}`, init), env: {} })
 const upstream = (res: () => Response) => {
@@ -52,4 +52,25 @@ it('the app ignores answers that did not come from here', async () => {
   const fromUs = await call('/api/auth/v1/user')
   upstream(() => fromUs)
   expect((await apiFetch(true)('https://app.test/api/x')).status).toBe(400)
+})
+
+it('counts trouble and sign-ins for the admin page', () => {
+  const token = { path: '/auth/v1/token', search: '?grant_type=id_token' }
+  expect(counts({ ...token, status: 200 }, 0.5)).toEqual([['signin_ok', 1]])
+  expect(counts({ ...token, status: 400 }, 0.5)).toEqual([['signin_failed', 1]])
+  expect(counts({ ...token, status: 429 }, 0.1)).toEqual([['busy', 5]])
+  expect(counts({ path: '/rest/v1/registers', search: '', status: 540 }, 0.01)).toEqual([['calls', 50], ['down', 5]])
+  // An old session that is no longer good is normal, not a failed sign-in.
+  expect(counts({ path: '/auth/v1/token', search: '?grant_type=refresh_token', status: 400 }, 0.5)).toEqual([])
+})
+
+it('a count that fails does not disturb the student', async () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  const f = vi.fn(async (url: string) => { if (url.endsWith('count_health')) throw new Error('down'); return new Response('[]', { headers: { 'content-type': 'application/json' } }) })
+  vi.stubGlobal('fetch', f)
+  const work: Promise<unknown>[] = []
+  const res = await onRequest({ request: new Request('https://app.test/api/rest/v1/site'), env: {}, waitUntil: (w) => work.push(w) })
+  await Promise.all(work)
+  expect([res.status, f.mock.calls.length]).toEqual([200, 2])
+  vi.restoreAllMocks()
 })

@@ -6,6 +6,7 @@ import { forecast, occurrences, streak, tally } from '../lib/attendance'
 import { toKey } from '../lib/time'
 import { headline, pctText, verdict } from '../lib/verdict'
 import { Credit } from './Credit'
+import { Notice } from './Notice'
 import { Stampy, moodFor } from './Stampy'
 import { Today } from './Today'
 import { Week } from './Week'
@@ -73,6 +74,7 @@ export function Home({ data, store, account }: { data: UserData; store: Store; a
             <p className="overall"><strong>{pctText(f.pct)}</strong> overall</p>
           </header>
         )}
+        <Notice />
         {waiting && <p className="note waiting" role="status">Your latest stamps are safe on this device. They will be sent as soon as AttendIT can be reached.</p>}
         {error && <p className="error toast" role="alert">{error}</p>}
         {tab === 'today' && <Today data={data} all={all} today={today} onMarks={(m) => guard(store.setMarks(m))} />}

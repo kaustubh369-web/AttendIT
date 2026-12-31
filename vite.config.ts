@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   // Relative URLs, so the same build works at any address.
   base: './',
+  build: { rollupOptions: { input: ['index.html', 'admin.html'] } },
   plugins: [
     react(),
     VitePWA({
@@ -24,7 +25,7 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { navigateFallbackDenylist: [/^\/(api|google)/], globIgnores: ['ocr/**', '**/*devanagari*'], globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,wav,ogg,m4a}'] },
+      workbox: { navigateFallbackDenylist: [/^\/(api|google|admin)/], globIgnores: ['admin.html', 'assets/admin-*', 'ocr/**', '**/*devanagari*'], globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,wav,ogg,m4a}'] },
     }),
   ],
 })
