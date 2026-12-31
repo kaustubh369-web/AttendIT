@@ -8,3 +8,7 @@ Drop a file named after the action in this folder and it replaces the built-in s
 
 `.mp3`, `.wav`, `.ogg` and `.m4a` all work. Aim for 1 to 2 seconds and under 200 KB each.
 Only add sounds you have the right to publish.
+
+The volume is set in the files themselves, because iPhones ignore a volume set by a web page. Compared with the
+original recordings, present and absent are at 50% and suspended at 75%. To make a file quieter, for example to half:
+`ffmpeg -i loud.mp3 -af volume=0.5 present.mp3`
