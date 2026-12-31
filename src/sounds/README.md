@@ -12,3 +12,6 @@ Only add sounds you have the right to publish.
 The volume is set in the files themselves, because iPhones ignore a volume set by a web page. Compared with the
 original recordings, present and absent are at 25% and suspended at 40%. To make a file quieter, for example to half:
 `ffmpeg -i loud.mp3 -af volume=0.5 present.mp3`
+
+The files in `iphone/` are the same sounds at half that level, and only iPhones play them. When you replace a sound,
+replace the one in `iphone/` too.
