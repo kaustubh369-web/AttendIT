@@ -5,6 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   // Relative URLs, so the same build works at any address.
   base: './',
+  // Shown in Settings, to tell whether a device already has the newest version.
+  define: { __BUILT__: JSON.stringify(new Date().toISOString()) },
   build: { rollupOptions: { input: ['index.html', 'admin.html'] } },
   plugins: [
     react(),
