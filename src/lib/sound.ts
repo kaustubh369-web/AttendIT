@@ -2,18 +2,57 @@ import type { Mark } from '../types'
 
 const files = import.meta.glob<string>('../sounds/**/*.{mp3,wav,ogg,m4a}', { eager: true, query: '?url', import: 'default' })
 const names: Record<Mark, string> = { P: 'present', A: 'absent', S: 'suspended' }
-const find = (start: string) => Object.entries(files).find(([path]) => path.startsWith(`../sounds/${start}.`))?.[1]
+/** Every sound of an action: `present.mp3`, then `present-2.mp3` and so on. */
+export const soundsIn = (all: Record<string, string>, start: string) =>
+  Object.entries(all).filter(([path]) => new RegExp(`^\\.\\./sounds/${start}(-\\d+)?\\.\\w+$`).test(path))
+    .map(([, url]) => url)
 /** The sounds were still too loud on an iPhone, which ignores a volume set by a web page, so iPhones have quieter files of their own. */
 const iPhone = typeof navigator !== 'undefined' && /iPhone|iPod/.test(navigator.userAgent)
-const custom = (m: Mark) => (iPhone && find(`iphone/${names[m]}`)) || find(names[m])
+const custom = (m: Mark) => {
+  const quiet = iPhone ? soundsIn(files, `iphone/${names[m]}`) : []
+  return quiet.length ? quiet : soundsIn(files, names[m])
+}
 
-// Loaded up front, so the first tap is not late.
-const clips: Partial<Record<Mark, HTMLAudioElement>> = {}
-if (typeof Audio !== 'undefined')
-  for (const m of ['P', 'A', 'S'] as const) {
-    const url = custom(m)
-    if (url) { clips[m] = new Audio(url); clips[m].preload = 'auto' }
+/**
+ * Takes turns between the sounds of one action: a random one each time, never the same twice in a row, not even
+ * after the app was closed. Only the next sound is loaded, ahead of time, so the tap is not late.
+ */
+export function rotate(urls: string[], key: string) {
+  let pool = [...urls]
+  let last: string | null = null
+  try { last = localStorage.getItem(key) } catch { /* not saved */ }
+  let next: { url: string; clip: HTMLAudioElement } | undefined
+  const drop = (url: string) => {
+    pool = pool.filter((u) => u !== url)
+    if (next?.url === url) load()
   }
+  function load() {
+    const others = pool.filter((u) => u !== last)
+    const from = others.length ? others : pool
+    if (!from.length) { next = undefined; return }
+    const url = from[Math.floor(Math.random() * from.length)]
+    const clip = new Audio(url)
+    clip.preload = 'auto'
+    next = { url, clip }
+    // A sound that cannot be loaded leaves the rotation until the app is opened again.
+    clip.addEventListener('error', () => drop(url))
+  }
+  load()
+  /** The sound for this tap, or nothing when none could be loaded. */
+  return () => {
+    const now = next
+    if (!now) return undefined
+    last = now.url
+    try { localStorage.setItem(key, last) } catch { /* not saved */ }
+    load()
+    return now.clip
+  }
+}
+
+const turns: Partial<Record<Mark, () => HTMLAudioElement | undefined>> = {}
+if (typeof Audio !== 'undefined')
+  for (const m of ['P', 'A', 'S'] as const) turns[m] = rotate(custom(m), `attendit:last-sound:${m}`)
+let playing: HTMLAudioElement | undefined
 
 const KEY = 'attendit:muted'
 export const isMuted = () => { try { return localStorage.getItem(KEY) === '1' } catch { return false } }
@@ -79,9 +118,14 @@ export function play(mark: Mark, evenIfMuted = false) {
   navigator.vibrate?.(mark === 'A' ? [40, 60, 120] : 25)
   if (isMuted() && !evenIfMuted) return
   // Quick taps replace the sound rather than piling up.
-  for (const c of Object.values(clips)) c.pause()
-  const clip = clips[mark]
-  if (clip) { clip.currentTime = 0; void clip.play().catch(() => {}); return }
+  playing?.pause()
+  const clip = playing = turns[mark]?.()
+  if (!clip) { playBuiltIn(mark); return }
+  // A sound that turns out to be broken is replaced by the built-in one, unless the next tap has already come.
+  clip.play().catch((e: unknown) => { if (clip === playing && (e as Error)?.name === 'NotSupportedError') playBuiltIn(mark) })
+}
+
+function playBuiltIn(mark: Mark) {
   try {
     if (!ctx) {
       ctx = new AudioContext()
