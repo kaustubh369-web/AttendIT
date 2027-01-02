@@ -1,0 +1,7 @@
+.gradle
+build
+local.properties
+# The upload key signs every release. This repository is public, so it must never be in it.
+*.jks
+*.keystore
+keystore.properties

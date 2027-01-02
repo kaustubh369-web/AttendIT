@@ -62,6 +62,21 @@ example rules. Those texts live in the database, in `public.site`, and win over 
 Google accounts listed in the database only. To add one, run this in the
 [SQL editor](https://supabase.com/dashboard/project/uauhbqlgtpagusupduoc/sql/new): `insert into private.admins values ('name@gmail.com');` (small letters).
 
+## The Android app
+
+`android/` is the Play Store app, `com.devmadefun.attendit`. It opens the live site full screen in the phone's own browser (a
+[Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity)), so a change to the site reaches it without a
+new upload. Only a new icon, name, colour or Android version needs one: add 1 to `versionCode` in `android/app/build.gradle`, then
+
+```sh
+cd android && ATTENDIT_KEY=/path/to/keystore.properties ./gradlew bundleRelease   # app/build/outputs/bundle/release
+```
+
+The upload key is private and not in this repository. `public/.well-known/assetlinks.json` lists the keys whose app may hide the
+address bar. Google signs the app again with its own key, so that key's SHA-256 (Play Console, **App integrity**) has to be in the list too.
+
+`public/delete-account.html` is the account deletion address that the Play Store asks for.
+
 ## How the numbers work
 
 - Percentage = present ÷ (present + absent). Suspended classes never happened, so they are left out.

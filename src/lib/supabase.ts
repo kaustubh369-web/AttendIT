@@ -5,6 +5,7 @@ import { apiFetch } from './apiFetch'
 import type { Mark, UserData } from '../types'
 import type { Store } from './store'
 import { isSaving, type Report } from './site'
+import { DELETE_ACCOUNT } from '../components/DeleteAccount'
 
 const { url, key } = supabaseConfig!
 const SESSION = 'attendit:session'
@@ -43,13 +44,15 @@ async function exchange(google: { token: string; nonce: string }): Promise<boole
 const finished: Promise<boolean> = answer && 'token' in answer ? exchange(answer) : Promise.resolve(!answer || !('failed' in answer && answer.failed))
 void finished.then(() => { finishing = false })
 
-/** Google only sends people back to the front page, so the admin page leaves a note there to be sent on. */
+/** Google only sends people back to the front page, so the admin and delete pages leave a note there to be sent on. */
 const NEXT = 'attendit:next'
 export const signInToAdmin = async () => { sessionStorage.setItem(NEXT, 'admin'); await signIn() }
+export const signInToDelete = async () => { sessionStorage.setItem(NEXT, 'delete'); await signIn() }
 if (answer) {
   let next: string | null = null
   try { next = sessionStorage.getItem(NEXT); sessionStorage.removeItem(NEXT) } catch { /* no note */ }
   if (next === 'admin') void finished.then(() => location.replace('/admin'))
+  if (next === 'delete') location.replace(DELETE_ACCOUNT)
 }
 
 export function watchPerson(cb: (p: Person | null) => void, onSignIn: (state: 'waiting' | 'failed') => void) {

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name" translatable="false">AttendIT</string>
+    <string name="site" translatable="false">https://attendit.pages.dev/</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://attendit.pages.dev\"}}]</string>
+    <color name="violet">#3A2BA8</color>
+    <style name="Launch" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/violet</item>
+    </style>
+</resources>

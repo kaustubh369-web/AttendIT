@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+// Where the upload key is. Kept outside this public repository; without it a release build is unsigned.
+def keyFile = file(System.getenv('ATTENDIT_KEY') ?: '../keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace = 'com.devmadefun.attendit'
+    compileSdk = 36
+    defaultConfig {
+        // Can never change once the app is on the Play Store.
+        applicationId = 'com.devmadefun.attendit'
+        minSdk = 24
+        targetSdk = 36
+        // Play refuses an upload whose versionCode was used before: add 1 each time.
+        versionCode = 1
+        versionName = '1.0.0'
+    }
+    signingConfigs {
+        if (key.storeFile) upload {
+            storeFile = new File(keyFile.parentFile, key.storeFile)
+            storePassword = key.storePassword
+            keyAlias = key.keyAlias
+            keyPassword = key.storePassword
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig = signingConfigs.findByName('upload')
+        }
+    }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
