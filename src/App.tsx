@@ -8,6 +8,7 @@ import { SignIn } from './components/SignIn'
 import { Setup } from './components/Setup'
 import { Home } from './components/Home'
 import { Stampy } from './components/Stampy'
+import { DELETE_ACCOUNT, DeleteAccount } from './components/DeleteAccount'
 
 const cloud = supabaseConfig !== null
 const GUEST = 'attendit:guest'
@@ -22,6 +23,14 @@ export function App() {
   const [api, setApi] = useState<typeof import('./lib/supabase')>()
   const [signIn, setSignIn] = useState<'waiting' | 'failed'>()
   const [leaving, setLeaving] = useState(false)
+  const [deleting, setDeleting] = useState(() => cloud && location.hash === DELETE_ACCOUNT)
+  const [deleted, setDeleted] = useState(false)
+
+  useEffect(() => {
+    const on = () => setDeleting(cloud && location.hash === DELETE_ACCOUNT)
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  }, [])
 
   useEffect(() => {
     if (!cloud) return
@@ -46,9 +55,13 @@ export function App() {
   const enterGuest = () => { try { localStorage.setItem(GUEST, '1') } catch { /* this visit only */ } setGuest(true) }
   const leaveGuest = () => { try { localStorage.removeItem(GUEST) } catch { /* nothing saved */ } setGuest(false) }
 
+  if (deleting && deleted) return <DeleteAccount done />
+  // Before the attendance is loaded: someone who wants to leave should not have to wait for it.
+  if (deleting && user && api) return <DeleteAccount email={user.email} onDelete={async () => { await api.deleteAccount(user.id); setDeleted(true) }} />
   if (error) return <Splash text={error} retry />
   if (leaving) return <Splash text="Signing you out" />
   if (user === undefined) return <Splash text={signIn === 'waiting' ? 'AttendIT is very busy right now. Keep this page open and you will be signed in as soon as there is room.' : 'Opening your register'} />
+  if (!store && deleting) return <SignIn failed={signIn === 'failed'} onSignIn={api ? api.signInToDelete : null} onGuest={null} why="To delete your account and data, first sign in with the Google account you use for AttendIT." />
   if (!store) return <SignIn failed={signIn === 'failed'} onSignIn={api ? api.signIn : null} onGuest={cloud ? null : enterGuest} />
   if (data === undefined) return <Splash text="Opening your register" />
 

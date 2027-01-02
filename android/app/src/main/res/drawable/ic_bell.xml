@@ -1,0 +1,12 @@
+<!-- Same drawing as public/icon.svg, without its background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="192" android:viewportHeight="192">
+    <group android:translateX="36" android:translateY="36">
+        <path android:pathData="M47,34V22a13,13 0 0,1 26,0V34Z" android:fillColor="#FFD92E" />
+        <path android:pathData="M32,40Q34,30 46,30H74Q86,30 88,40L93,90H27Z" android:fillColor="#FFD92E" />
+        <path android:pathData="M22,88H98a4,4 0 0,1 4,4V97a4,4 0 0,1 -4,4H22a4,4 0 0,1 -4,-4V92a4,4 0 0,1 4,-4Z" android:fillColor="#17132E" />
+        <path android:pathData="M25,101H95a2,2 0 0,1 2,2V107a2,2 0 0,1 -2,2H25a2,2 0 0,1 -2,-2V103a2,2 0 0,1 2,-2Z" android:fillColor="#EC4A3F" />
+        <path android:pathData="M43.5,53a4.5,5.5 0 1,0 9,0a4.5,5.5 0 1,0 -9,0Z" android:fillColor="#17132E" />
+        <path android:pathData="M67.5,53a4.5,5.5 0 1,0 9,0a4.5,5.5 0 1,0 -9,0Z" android:fillColor="#17132E" />
+        <path android:pathData="M44,66Q60,84 76,66Z" android:fillColor="#17132E" android:strokeColor="#17132E" android:strokeWidth="3.5" android:strokeLineJoin="round" />
+    </group>
+</vector>

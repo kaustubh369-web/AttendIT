@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.devmadefun.attendit",
+      "sha256_cert_fingerprints": [
+        "7E:C0:D1:92:13:36:C0:9A:DD:43:CA:91:27:34:82:39:66:9E:2A:D2:39:B1:6C:38:53:D2:3C:F8:EB:61:45:3D"
+      ]
+    }
+  }
+]
